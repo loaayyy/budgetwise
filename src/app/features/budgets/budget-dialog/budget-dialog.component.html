@@ -1,0 +1,40 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit budget' : 'Create budget' }} · {{ data.month | monthLabel }}</h2>
+
+<mat-dialog-content>
+  <form class="dialog-form" [formGroup]="form" (ngSubmit)="save()" id="budgetForm" novalidate>
+    <p class="muted hint">Set a monthly limit for each category. Leave a field empty for no limit.</p>
+
+    <div formArrayName="rows">
+      <div class="limit-row" *ngFor="let row of rows.controls; let i = index" [formGroupName]="i">
+        <span class="cat">
+          <span class="cat-icon" [style.background]="categories[i].color + '24'" [style.color]="categories[i].color">
+            <mat-icon>{{ categories[i].icon }}</mat-icon>
+          </span>
+          {{ categories[i].name }}
+        </span>
+        <mat-form-field class="limit">
+          <mat-label>Limit (EGP)</mat-label>
+          <input matInput type="number" min="0" formControlName="limit" placeholder="0">
+          <mat-error *ngIf="row.get('limit')?.hasError('min')">Can’t be negative</mat-error>
+          <mat-error *ngIf="row.get('limit')?.hasError('max')">Too large</mat-error>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="form-error" *ngIf="rows.hasError('noLimit') && rows.touched">
+      <mat-icon>error</mat-icon>Set a limit for at least one category.
+    </div>
+
+    <div class="total">
+      <span>Total monthly budget</span>
+      <strong>{{ total | egp }}</strong>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button mat-dialog-close type="button">Cancel</button>
+  <button mat-flat-button type="submit" form="budgetForm" [disabled]="saving">
+    {{ saving ? 'Saving…' : 'Save budget' }}
+  </button>
+</mat-dialog-actions>

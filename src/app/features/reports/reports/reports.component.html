@@ -1,0 +1,147 @@
+<div class="page">
+  <div class="toolbar">
+    <app-month-picker [(month)]="month" (monthChange)="onMonthChange($event)"></app-month-picker>
+    <span class="spacer"></span>
+    <button mat-stroked-button (click)="print()"><mat-icon>print</mat-icon>Print</button>
+  </div>
+
+  <div class="loading" *ngIf="loading"><mat-spinner diameter="40"></mat-spinner></div>
+
+  <mat-card appearance="outlined" class="panel tabs-card" *ngIf="!loading">
+    <mat-tab-group mat-stretch-tabs="false" animationDuration="150ms">
+
+      <!-- ===== Tab 1: Income vs Expenses ===== -->
+      <mat-tab label="Income vs Expenses">
+        <div class="tab-body">
+          <div class="summary">
+            <div><span class="muted">Income (6 months)</span><strong class="amount-income">{{ totalIncome | egp }}</strong></div>
+            <div><span class="muted">Expenses (6 months)</span><strong class="amount-expense">{{ totalExpenses | egp }}</strong></div>
+            <div><span class="muted">Net savings</span><strong>{{ (totalIncome - totalExpenses) | egp }}</strong></div>
+          </div>
+          <app-chart type="bar" [data]="ieData" [options]="ieOptions" [height]="300"></app-chart>
+          <div class="table-wrap">
+            <table mat-table [dataSource]="monthRows" class="data-table">
+              <ng-container matColumnDef="month">
+                <th mat-header-cell *matHeaderCellDef>Month</th>
+                <td mat-cell *matCellDef="let r"><strong>{{ r.month | monthLabel }}</strong></td>
+              </ng-container>
+              <ng-container matColumnDef="income">
+                <th mat-header-cell *matHeaderCellDef class="right">Income</th>
+                <td mat-cell *matCellDef="let r" class="right amount-income">{{ r.income | egp }}</td>
+              </ng-container>
+              <ng-container matColumnDef="expenses">
+                <th mat-header-cell *matHeaderCellDef class="right">Expenses</th>
+                <td mat-cell *matCellDef="let r" class="right amount-expense">{{ r.expenses | egp }}</td>
+              </ng-container>
+              <ng-container matColumnDef="net">
+                <th mat-header-cell *matHeaderCellDef class="right">Net</th>
+                <td mat-cell *matCellDef="let r" class="right" [class.amount-expense]="r.net < 0"><strong>{{ r.net | egp: 'auto' }}</strong></td>
+              </ng-container>
+              <ng-container matColumnDef="rate">
+                <th mat-header-cell *matHeaderCellDef class="right">Savings rate</th>
+                <td mat-cell *matCellDef="let r" class="right">{{ r.rate | number: '1.0-1' }}%</td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="monthColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: monthColumns"></tr>
+            </table>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- ===== Tab 2: Budget Variance ===== -->
+      <mat-tab label="Budget Variance">
+        <div class="tab-body">
+          <div class="summary">
+            <div><span class="muted">Budget · {{ month | monthLabel }}</span><strong>{{ totalBudget | egp }}</strong></div>
+            <div><span class="muted">Spent</span><strong class="amount-expense">{{ totalSpent | egp }}</strong></div>
+            <div><span class="muted">Variance</span>
+              <strong [class.amount-expense]="totalBudget - totalSpent < 0" [class.amount-income]="totalBudget - totalSpent >= 0">
+                {{ (totalBudget - totalSpent) | egp: 'auto' }}</strong></div>
+          </div>
+          <ng-container *ngIf="varianceRows.length > 0; else noBudget">
+            <app-chart type="bar" [data]="varianceData" [options]="varianceOptions" [height]="300"></app-chart>
+            <div class="table-wrap">
+              <table mat-table [dataSource]="varianceRows" class="data-table">
+                <ng-container matColumnDef="category">
+                  <th mat-header-cell *matHeaderCellDef>Category</th>
+                  <td mat-cell *matCellDef="let r"><span class="cat"><span class="dot" [style.background]="r.info.color"></span>{{ r.info.name }}</span></td>
+                </ng-container>
+                <ng-container matColumnDef="limit">
+                  <th mat-header-cell *matHeaderCellDef class="right">Limit</th>
+                  <td mat-cell *matCellDef="let r" class="right">{{ r.limit ? (r.limit | egp) : '—' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="spent">
+                  <th mat-header-cell *matHeaderCellDef class="right">Spent</th>
+                  <td mat-cell *matCellDef="let r" class="right">{{ r.spent | egp }}</td>
+                </ng-container>
+                <ng-container matColumnDef="variance">
+                  <th mat-header-cell *matHeaderCellDef class="right">Variance</th>
+                  <td mat-cell *matCellDef="let r" class="right" [class.amount-expense]="r.variance < 0" [class.amount-income]="r.variance >= 0">
+                    {{ r.variance | egp: 'auto' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="status">
+                  <th mat-header-cell *matHeaderCellDef>Status</th>
+                  <td mat-cell *matCellDef="let r"><span class="badge" [ngClass]="r.status.badge">{{ r.status.label }}</span></td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="varianceColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: varianceColumns"></tr>
+              </table>
+            </div>
+          </ng-container>
+          <ng-template #noBudget>
+            <app-empty-state icon="account_balance_wallet" [title]="'No budget for ' + (month | monthLabel)"
+                             message="Create a budget on the Budgets page to compare limits with spending."></app-empty-state>
+          </ng-template>
+        </div>
+      </mat-tab>
+
+      <!-- ===== Tab 3: Savings Progress ===== -->
+      <mat-tab label="Savings Progress">
+        <div class="tab-body">
+          <div class="summary">
+            <div><span class="muted">Saved / paid</span><strong class="goal-text">{{ savedTotal | egp }}</strong></div>
+            <div><span class="muted">Total targets</span><strong>{{ targetTotal | egp }}</strong></div>
+            <div><span class="muted">Overall progress</span>
+              <strong>{{ (targetTotal ? savedTotal / targetTotal * 100 : 0) | number: '1.0-0' }}%</strong></div>
+          </div>
+          <ng-container *ngIf="goals.length > 0; else noGoals">
+            <app-chart type="bar" [data]="savingsData" [options]="savingsOptions" [height]="60 + goals.length * 56"></app-chart>
+            <div class="table-wrap">
+              <table mat-table [dataSource]="goals" class="data-table">
+                <ng-container matColumnDef="title">
+                  <th mat-header-cell *matHeaderCellDef>Goal</th>
+                  <td mat-cell *matCellDef="let g"><strong>{{ g.title }}</strong></td>
+                </ng-container>
+                <ng-container matColumnDef="type">
+                  <th mat-header-cell *matHeaderCellDef>Type</th>
+                  <td mat-cell *matCellDef="let g"><span class="badge" [ngClass]="g.type === 'Debt' ? 'badge-violet' : 'badge-info'">{{ g.type }}</span></td>
+                </ng-container>
+                <ng-container matColumnDef="saved">
+                  <th mat-header-cell *matHeaderCellDef class="right">Saved / paid</th>
+                  <td mat-cell *matCellDef="let g" class="right">{{ g.saved | egp }}</td>
+                </ng-container>
+                <ng-container matColumnDef="target">
+                  <th mat-header-cell *matHeaderCellDef class="right">Target</th>
+                  <td mat-cell *matCellDef="let g" class="right">{{ g.target | egp }}</td>
+                </ng-container>
+                <ng-container matColumnDef="progress">
+                  <th mat-header-cell *matHeaderCellDef class="right">Progress</th>
+                  <td mat-cell *matCellDef="let g" class="right"><strong>{{ goalPercent(g) }}%</strong></td>
+                </ng-container>
+                <ng-container matColumnDef="deadline">
+                  <th mat-header-cell *matHeaderCellDef>Deadline</th>
+                  <td mat-cell *matCellDef="let g" class="muted">{{ g.deadline | date: 'dd MMM yyyy' }}</td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="goalColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: goalColumns"></tr>
+              </table>
+            </div>
+          </ng-container>
+          <ng-template #noGoals>
+            <app-empty-state icon="flag" title="No goals yet" message="Create goals on the Goals page to track your savings."></app-empty-state>
+          </ng-template>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card>
+</div>

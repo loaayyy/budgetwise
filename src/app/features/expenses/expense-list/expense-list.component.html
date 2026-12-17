@@ -1,0 +1,96 @@
+<div class="page">
+  <div class="toolbar">
+    <app-month-picker [(month)]="month" (monthChange)="onMonthChange($event)"></app-month-picker>
+    <mat-form-field class="filter">
+      <mat-icon matPrefix>filter_list</mat-icon>
+      <mat-select [value]="category" (selectionChange)="onCategoryChange($event.value)" aria-label="Category">
+        <mat-option value="All">All categories</mat-option>
+        <mat-option *ngFor="let c of categories" [value]="c.name">{{ c.name }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <span class="spacer"></span>
+    <button mat-flat-button (click)="openAdd()"><mat-icon>add</mat-icon>Add expense</button>
+  </div>
+
+  <div class="stats-grid">
+    <app-stat-card [label]="category === 'All' ? 'Total spent' : category + ' spending'" [value]="total | egp"
+                   icon="trending_down" tone="expense" [hint]="month | monthLabel"></app-stat-card>
+    <app-stat-card label="Recurring payments" [value]="recurringTotal | egp" icon="repeat" tone="primary"
+                   hint="repeat every month"></app-stat-card>
+    <app-stat-card label="Budget used" [value]="budgetTotal ? budgetUsed + '%' : '—'" icon="account_balance_wallet"
+                   [tone]="budgetUsed > 100 ? 'expense' : budgetUsed >= 80 ? 'warning' : 'income'"
+                   [hint]="budgetTotal ? 'of ' + (budgetTotal | egp) + ' this month' : 'no budget set for this month'">
+    </app-stat-card>
+  </div>
+
+  <mat-card appearance="outlined" class="panel table-card">
+    <div class="panel-header">
+      <div>
+        <h2>{{ category === 'All' ? 'All expenses' : category + ' expenses' }}</h2>
+        <p>{{ rows.length }} transactions · {{ month | monthLabel }}</p>
+      </div>
+    </div>
+
+    <div class="loading" *ngIf="loading"><mat-spinner diameter="36"></mat-spinner></div>
+
+    <app-empty-state *ngIf="!loading && rows.length === 0" icon="receipt_long"
+                     title="No expenses yet"
+                     [message]="'Nothing recorded for ' + (month | monthLabel) + (category === 'All' ? '' : ' in ' + category) + '.'"
+                     actionText="Add expense" (action)="openAdd()"></app-empty-state>
+
+    <div class="table-wrap" *ngIf="!loading && rows.length > 0">
+      <table mat-table [dataSource]="rows" class="data-table">
+        <ng-container matColumnDef="category">
+          <th mat-header-cell *matHeaderCellDef>Category</th>
+          <td mat-cell *matCellDef="let e">
+            <span class="cat">
+              <span class="cat-icon" [style.background]="categoryInfo(e.category).color + '24'"
+                    [style.color]="categoryInfo(e.category).color">
+                <mat-icon>{{ categoryInfo(e.category).icon }}</mat-icon>
+              </span>
+              {{ e.category }}
+            </span>
+          </td>
+          <td mat-footer-cell *matFooterCellDef>Total</td>
+        </ng-container>
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef>Description</th>
+          <td mat-cell *matCellDef="let e">{{ e.description }}</td>
+          <td mat-footer-cell *matFooterCellDef></td>
+        </ng-container>
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let e" class="muted">{{ e.date | date: 'dd MMM yyyy' }}</td>
+          <td mat-footer-cell *matFooterCellDef></td>
+        </ng-container>
+        <ng-container matColumnDef="recurring">
+          <th mat-header-cell *matHeaderCellDef>Recurring</th>
+          <td mat-cell *matCellDef="let e">
+            <span class="badge badge-primary" *ngIf="e.recurring"><mat-icon style="font-size:14px;width:14px;height:14px">repeat</mat-icon>Recurring</span>
+            <span class="muted" *ngIf="!e.recurring">—</span>
+          </td>
+          <td mat-footer-cell *matFooterCellDef></td>
+        </ng-container>
+        <ng-container matColumnDef="amount">
+          <th mat-header-cell *matHeaderCellDef class="right">Amount</th>
+          <td mat-cell *matCellDef="let e" class="right amount-expense">{{ e.amount | egp: '-' }}</td>
+          <td mat-footer-cell *matFooterCellDef class="right amount-expense">{{ total | egp: '-' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="right">Actions</th>
+          <td mat-cell *matCellDef="let e">
+            <div class="row-actions">
+              <button mat-icon-button matTooltip="Edit" (click)="openEdit(e)"><mat-icon>edit</mat-icon></button>
+              <button mat-icon-button matTooltip="Delete" class="delete" (click)="confirmDelete(e)"><mat-icon>delete</mat-icon></button>
+            </div>
+          </td>
+          <td mat-footer-cell *matFooterCellDef></td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        <tr mat-footer-row *matFooterRowDef="columns" class="total-row"></tr>
+      </table>
+    </div>
+  </mat-card>
+</div>

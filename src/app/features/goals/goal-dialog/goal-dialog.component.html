@@ -1,0 +1,50 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit goal' : 'New goal' }}</h2>
+
+<mat-dialog-content>
+  <form class="dialog-form" [formGroup]="form" (ngSubmit)="save()" id="goalForm" novalidate>
+    <mat-button-toggle-group formControlName="type" class="full" aria-label="Goal type">
+      <mat-button-toggle value="Saving" class="full"><mat-icon>savings</mat-icon> Saving goal</mat-button-toggle>
+      <mat-button-toggle value="Debt" class="full"><mat-icon>credit_card</mat-icon> Debt to pay off</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    <mat-form-field style="margin-top: 16px">
+      <mat-label>Title</mat-label>
+      <input matInput formControlName="title"
+             [placeholder]="form.value.type === 'Debt' ? 'e.g. Pay off credit card' : 'e.g. Summer vacation'">
+      <mat-error *ngIf="form.get('title')?.hasError('required')">Title is required</mat-error>
+      <mat-error *ngIf="form.get('title')?.hasError('maxlength')">Keep it under 60 characters</mat-error>
+    </mat-form-field>
+
+    <div class="row">
+      <mat-form-field>
+        <mat-label>{{ form.value.type === 'Debt' ? 'Total debt (EGP)' : 'Target (EGP)' }}</mat-label>
+        <input matInput type="number" min="1" formControlName="target" placeholder="0">
+        <mat-error *ngIf="form.get('target')?.hasError('required')">Target is required</mat-error>
+        <mat-error *ngIf="form.get('target')?.hasError('min')">Must be more than 0</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ form.value.type === 'Debt' ? 'Paid so far (EGP)' : 'Saved so far (EGP)' }}</mat-label>
+        <input matInput type="number" min="0" formControlName="saved" placeholder="0">
+        <mat-error *ngIf="form.get('saved')?.hasError('required')">Enter 0 if you are just starting</mat-error>
+        <mat-error *ngIf="form.get('saved')?.hasError('min')">Can’t be negative</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="form-error" *ngIf="form.hasError('savedAboveTarget')">
+      <mat-icon>error</mat-icon>The amount so far can’t be more than the target.
+    </div>
+
+    <mat-form-field>
+      <mat-label>Deadline</mat-label>
+      <input matInput type="date" formControlName="deadline">
+      <mat-error *ngIf="form.get('deadline')?.hasError('required')">Deadline is required</mat-error>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button mat-dialog-close type="button">Cancel</button>
+  <button mat-flat-button type="submit" form="goalForm" [disabled]="saving">
+    {{ saving ? 'Saving…' : 'Save goal' }}
+  </button>
+</mat-dialog-actions>

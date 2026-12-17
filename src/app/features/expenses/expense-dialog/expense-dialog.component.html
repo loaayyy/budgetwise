@@ -1,0 +1,47 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit expense' : 'Add expense' }}</h2>
+
+<mat-dialog-content>
+  <form class="dialog-form" [formGroup]="form" (ngSubmit)="save()" id="expenseForm" novalidate>
+    <mat-form-field>
+      <mat-label>Category</mat-label>
+      <mat-select formControlName="category">
+        <mat-option *ngFor="let c of categories" [value]="c.name">
+          <span class="dot" [style.background]="c.color" style="margin-right:8px"></span>{{ c.name }}
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="form.get('category')?.hasError('required')">Please choose a category</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Description</mat-label>
+      <input matInput formControlName="description" placeholder="e.g. Groceries — Carrefour">
+      <mat-error *ngIf="form.get('description')?.hasError('required')">Description is required</mat-error>
+      <mat-error *ngIf="form.get('description')?.hasError('maxlength')">Keep it under 80 characters</mat-error>
+    </mat-form-field>
+
+    <div class="row">
+      <mat-form-field>
+        <mat-label>Amount (EGP)</mat-label>
+        <input matInput type="number" min="1" formControlName="amount" placeholder="0">
+        <mat-error *ngIf="form.get('amount')?.hasError('required')">Amount is required</mat-error>
+        <mat-error *ngIf="form.get('amount')?.hasError('min')">Amount must be more than 0</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Date</mat-label>
+        <input matInput type="date" formControlName="date">
+        <mat-error *ngIf="form.get('date')?.hasError('required')">Date is required</mat-error>
+      </mat-form-field>
+    </div>
+
+    <mat-slide-toggle formControlName="recurring">
+      Recurring — repeat this expense every month (rent, bills, subscriptions)
+    </mat-slide-toggle>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button mat-dialog-close type="button">Cancel</button>
+  <button mat-flat-button type="submit" form="expenseForm" [disabled]="saving">
+    {{ saving ? 'Saving…' : 'Save' }}
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,14 @@
+.tabs-card { padding: 8px 0 0 !important; overflow: hidden; }
+.tab-body { display: flex; flex-direction: column; gap: 24px; padding: 24px; }
+.summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.summary div {
+  display: flex; flex-direction: column; gap: 4px; padding: 14px 16px;
+  border-radius: 10px; background: var(--surface-muted);
+}
+.summary span { font-size: 13px; }
+.summary strong { font-size: 20px; letter-spacing: -.3px; }
+.goal-text { color: var(--goal-text); }
+@media (max-width: 700px) { .summary { grid-template-columns: 1fr; } }
+@media print {
+  .toolbar { display: none; }
+}

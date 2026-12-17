@@ -1,0 +1,33 @@
+// Shared look of the Login and Register pages (split screen)
+.auth-page { display: grid; grid-template-columns: 640px 1fr; min-height: 100vh; background: #fff; }
+
+.brand-panel {
+  background: linear-gradient(135deg, #4F46E5 0%, #312E81 100%);
+  color: #fff; padding: 64px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
+.logo {
+  width: 36px; height: 36px; border-radius: 10px; background: rgba(255, 255, 255, .16);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.message h2 { font-size: 36px; line-height: 44px; font-weight: 700; letter-spacing: -.8px; max-width: 480px; }
+.message p { margin-top: 20px; opacity: .85; max-width: 440px; line-height: 22px; }
+.features { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-direction: column; gap: 12px; }
+.features li { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.copy { font-size: 12px; opacity: .7; }
+
+.form-side { display: flex; align-items: center; justify-content: center; padding: 32px; }
+.auth-form { width: 400px; max-width: 100%; display: flex; flex-direction: column; gap: 16px; }
+.auth-form h1 { font-size: 24px; font-weight: 600; letter-spacing: -.4px; }
+.auth-form .lead { color: var(--text-muted); margin-top: 6px; }
+.auth-form mat-form-field { width: 100%; }
+.submit { height: 44px; }
+.switch { text-align: center; color: var(--text-muted); }
+.switch a { font-weight: 600; text-decoration: none; }
+.btn-spinner { display: inline-block; margin-right: 8px; vertical-align: middle; }
+
+@media (max-width: 1100px) {
+  .auth-page { grid-template-columns: 1fr; }
+  .brand-panel { display: none; }
+}

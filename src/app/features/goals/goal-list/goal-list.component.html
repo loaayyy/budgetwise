@@ -1,0 +1,66 @@
+<div class="page">
+  <div class="toolbar">
+    <span class="muted">{{ completed }} of {{ goals.length }} goals completed</span>
+    <span class="spacer"></span>
+    <button mat-flat-button (click)="openNew()"><mat-icon>add</mat-icon>New goal</button>
+  </div>
+
+  <div class="stats-grid" *ngIf="goals.length > 0">
+    <app-stat-card label="Saved toward goals" [value]="totalSaved | egp" icon="savings" tone="goal"
+                   [hint]="'of ' + (totalTarget | egp) + ' in total'"></app-stat-card>
+    <app-stat-card label="Overall progress" [value]="((totalTarget ? totalSaved / totalTarget * 100 : 0) | number: '1.0-0') + '%'"
+                   icon="trending_up" tone="primary" hint="across all goals"></app-stat-card>
+    <app-stat-card label="Completed" [value]="completed.toString()" icon="task_alt" tone="income"
+                   hint="goals reached"></app-stat-card>
+  </div>
+
+  <div class="loading" *ngIf="loading"><mat-spinner diameter="36"></mat-spinner></div>
+
+  <mat-card appearance="outlined" class="panel" *ngIf="!loading && goals.length === 0">
+    <app-empty-state icon="flag" title="No goals yet"
+                     message="Create a saving goal (like a vacation) or a debt to pay off, then add money as you go."
+                     actionText="New goal" (action)="openNew()"></app-empty-state>
+  </mat-card>
+
+  <div class="goals-grid" *ngIf="!loading && goals.length > 0">
+    <mat-card appearance="outlined" class="panel goal-card" *ngFor="let g of goals" [class.done]="isDone(g)">
+      <div class="head">
+        <span class="goal-icon" [ngClass]="isDone(g) ? 'done' : g.type === 'Debt' ? 'debt' : 'saving'">
+          <mat-icon>{{ isDone(g) ? 'task_alt' : g.type === 'Debt' ? 'credit_card' : 'savings' }}</mat-icon>
+        </span>
+        <div class="title">
+          <h3>{{ g.title }}</h3>
+          <span class="badge" [ngClass]="g.type === 'Debt' ? 'badge-violet' : 'badge-info'">{{ g.type }}</span>
+          <span class="badge badge-success" *ngIf="isDone(g)">Completed</span>
+        </div>
+        <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="More actions"><mat-icon>more_vert</mat-icon></button>
+        <mat-menu #menu="matMenu">
+          <button mat-menu-item (click)="openEdit(g)"><mat-icon>edit</mat-icon>Edit</button>
+          <button mat-menu-item (click)="confirmDelete(g)"><mat-icon>delete</mat-icon>Delete</button>
+        </mat-menu>
+      </div>
+
+      <div class="numbers">
+        <span class="saved">{{ g.saved | egp }}</span>
+        <span class="muted">of {{ g.target | egp }}</span>
+        <span class="spacer"></span>
+        <strong [ngClass]="g.type === 'Debt' ? 'debt-text' : 'goal-text'">{{ percent(g) }}%</strong>
+      </div>
+
+      <mat-progress-bar mode="determinate" [value]="percent(g)" [ngClass]="barClass(g)"></mat-progress-bar>
+
+      <div class="foot">
+        <span class="deadline">
+          <mat-icon>event</mat-icon>
+          {{ g.deadline | date: 'dd MMM yyyy' }}
+          <span class="muted" *ngIf="!isDone(g)">
+            · {{ daysLeft(g) >= 0 ? daysLeft(g) + ' days left' : 'deadline passed' }}
+          </span>
+        </span>
+        <button mat-stroked-button *ngIf="!isDone(g)" (click)="openAddAmount(g)">
+          <mat-icon>add</mat-icon>{{ g.type === 'Debt' ? 'Add payment' : 'Add amount' }}
+        </button>
+      </div>
+    </mat-card>
+  </div>
+</div>

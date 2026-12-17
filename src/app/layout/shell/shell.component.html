@@ -1,0 +1,56 @@
+<mat-sidenav-container class="shell">
+  <!-- ===== Sidebar ===== -->
+  <mat-sidenav class="sidebar" [mode]="isMobile ? 'over' : 'side'" [opened]="!isMobile">
+    <div class="brand">
+      <span class="logo"><mat-icon>account_balance_wallet</mat-icon></span>
+      <span class="name">BudgetWise</span>
+    </div>
+
+    <div class="menu-label">MENU</div>
+    <nav class="nav">
+      <a *ngFor="let item of navItems" class="nav-item"
+         [routerLink]="item.link" routerLinkActive="active">
+        <mat-icon>{{ item.icon }}</mat-icon>
+        <span>{{ item.label }}</span>
+      </a>
+    </nav>
+
+    <div class="spacer"></div>
+
+    <div class="user-box" *ngIf="auth.user$ | async as user">
+      <span class="avatar">{{ initials(user.name) }}</span>
+      <div class="who">
+        <div class="user-name">{{ user.name }}</div>
+        <div class="user-email">{{ user.email }}</div>
+      </div>
+    </div>
+    <button class="nav-item logout" type="button" (click)="logout()">
+      <mat-icon>logout</mat-icon><span>Log out</span>
+    </button>
+  </mat-sidenav>
+
+  <!-- ===== Top bar + page ===== -->
+  <mat-sidenav-content class="main">
+    <mat-toolbar class="topbar">
+      <button mat-icon-button *ngIf="isMobile" (click)="sidenav?.toggle()" aria-label="Open menu">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <div class="titles">
+        <h1>{{ title }}</h1>
+        <p *ngIf="subtitle">{{ subtitle }}</p>
+      </div>
+      <span class="spacer"></span>
+      <span class="date-chip" *ngIf="!isMobile">
+        <mat-icon>calendar_month</mat-icon>{{ today | date: 'EEE, d MMM y' }}
+      </span>
+      <span class="user-chip" *ngIf="auth.user$ | async as user">
+        <span class="avatar">{{ initials(user.name) }}</span>
+        <span class="user-name" *ngIf="!isMobile">{{ user.name }}</span>
+      </span>
+    </mat-toolbar>
+
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

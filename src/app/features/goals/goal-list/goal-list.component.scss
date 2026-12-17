@@ -1,0 +1,20 @@
+.goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 24px; }
+@media (max-width: 600px) { .goals-grid { grid-template-columns: 1fr; } }
+.goal-card { display: flex; flex-direction: column; gap: 16px; }
+.head { display: flex; align-items: flex-start; gap: 12px; }
+.goal-icon {
+  width: 44px; height: 44px; border-radius: 12px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.goal-icon.saving { background: var(--goal-soft); color: var(--goal); }
+.goal-icon.debt { background: var(--violet-soft); color: var(--violet); }
+.goal-icon.done { background: var(--income-soft); color: var(--income); }
+.title { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.title h3 { width: 100%; font-size: 16px; font-weight: 600; }
+.numbers { display: flex; align-items: baseline; gap: 6px; }
+.numbers .saved { font-size: 22px; font-weight: 700; letter-spacing: -.4px; }
+.goal-text { color: var(--goal-text); }
+.debt-text { color: var(--violet-text); }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.deadline { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.deadline mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--text-muted); }

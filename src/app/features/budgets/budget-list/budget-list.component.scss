@@ -1,0 +1,6 @@
+.budget-card { display: flex; flex-direction: column; gap: 14px; }
+.head { display: flex; align-items: center; gap: 10px; }
+.head .name { flex: 1; font-weight: 600; font-size: 15px; }
+.numbers { display: flex; align-items: baseline; gap: 6px; }
+.numbers .spent { font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
+.foot { display: flex; justify-content: space-between; font-size: 13px; }

@@ -1,0 +1,40 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit income' : 'Add income' }}</h2>
+
+<mat-dialog-content>
+  <form class="dialog-form" [formGroup]="form" (ngSubmit)="save()" id="incomeForm" novalidate>
+    <mat-form-field>
+      <mat-label>Source</mat-label>
+      <input matInput formControlName="source" placeholder="e.g. Salary — Monthly" cdkFocusInitial>
+      <mat-error *ngIf="form.get('source')?.hasError('required')">Source is required</mat-error>
+      <mat-error *ngIf="form.get('source')?.hasError('maxlength')">Keep it under 60 characters</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Type</mat-label>
+      <mat-select formControlName="type">
+        <mat-option *ngFor="let t of types" [value]="t">{{ t }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <div class="row">
+      <mat-form-field>
+        <mat-label>Amount (EGP)</mat-label>
+        <input matInput type="number" min="1" formControlName="amount" placeholder="0">
+        <mat-error *ngIf="form.get('amount')?.hasError('required')">Amount is required</mat-error>
+        <mat-error *ngIf="form.get('amount')?.hasError('min')">Amount must be more than 0</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Date</mat-label>
+        <input matInput type="date" formControlName="date">
+        <mat-error *ngIf="form.get('date')?.hasError('required')">Date is required</mat-error>
+      </mat-form-field>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button mat-dialog-close type="button">Cancel</button>
+  <button mat-flat-button type="submit" form="incomeForm" [disabled]="saving">
+    {{ saving ? 'Saving…' : 'Save' }}
+  </button>
+</mat-dialog-actions>

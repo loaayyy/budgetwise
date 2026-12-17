@@ -1,0 +1,192 @@
+// =====================================================================
+// BudgetWise — global styles
+// 1) Angular Material theme   2) design tokens (same colours as Figma)
+// 3) layout helpers           4) shared UI pieces (cards, badges, tables)
+// =====================================================================
+@use '@angular/material' as mat;
+
+// ---------- 1) Angular Material theme ----------
+html {
+  color-scheme: light;
+  @include mat.theme((
+    color: (primary: mat.$violet-palette, tertiary: mat.$azure-palette),
+    typography: Inter,
+    density: 0
+  ));
+
+  // Use the BudgetWise indigo instead of the default palette colours
+  --mat-sys-primary: #4F46E5;
+  --mat-sys-on-primary: #FFFFFF;
+  --mat-sys-primary-container: #EEF2FF;
+  --mat-sys-on-primary-container: #312E81;
+  --mat-sys-surface: #FFFFFF;
+  --mat-sys-surface-container: #FFFFFF;
+  --mat-sys-surface-container-low: #FFFFFF;
+  --mat-sys-surface-container-high: #FFFFFF;
+  --mat-sys-surface-container-highest: #F1F5F9;
+  --mat-sys-on-surface: #0F172A;
+  --mat-sys-on-surface-variant: #64748B;
+  --mat-sys-outline: #CBD5E1;
+  --mat-sys-outline-variant: #E2E8F0;
+  --mat-sys-error: #E11D48;
+
+  @include mat.card-overrides((
+    outlined-container-color: #FFFFFF,
+    outlined-container-shape: 12px,
+    outlined-outline-color: #E2E8F0
+  ));
+  @include mat.dialog-overrides((
+    container-shape: 16px,
+    container-color: #FFFFFF
+  ));
+  @include mat.button-overrides((
+    filled-container-shape: 8px,
+    outlined-container-shape: 8px,
+    text-container-shape: 8px
+  ));
+  @include mat.table-overrides((
+    background-color: #FFFFFF
+  ));
+  @include mat.progress-bar-overrides((
+    track-height: 8px,
+    active-indicator-height: 8px,
+    track-shape: 999px
+  ));
+}
+
+// ---------- 2) Design tokens ----------
+:root {
+  --primary: #4F46E5;
+  --primary-hover: #4338CA;
+  --primary-soft: #EEF2FF;
+  --sidebar: #1E293B;
+  --sidebar-hover: #334155;
+  --sidebar-text: #CBD5E1;
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-muted: #F1F5F9;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text: #0F172A;
+  --text-muted: #64748B;
+  --text-subtle: #94A3B8;
+  --income: #10B981;  --income-soft: #ECFDF5;  --income-text: #047857;
+  --expense: #E11D48; --expense-soft: #FFF1F2; --expense-text: #BE123C;
+  --warning: #F59E0B; --warning-soft: #FFFBEB; --warning-text: #B45309;
+  --goal: #0EA5E9;    --goal-soft: #F0F9FF;    --goal-text: #0369A1;
+  --violet: #7C3AED;  --violet-soft: #F5F3FF;  --violet-text: #6D28D9;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, .04), 0 1px 3px rgba(15, 23, 42, .06);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: Inter, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+}
+h1, h2, h3, p { margin: 0; }
+a { color: var(--primary); }
+
+// ---------- 3) Layout helpers ----------
+.page { display: flex; flex-direction: column; gap: 24px; }
+.toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.spacer { flex: 1; }
+.muted { color: var(--text-muted); }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+.two-cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; }
+.two-equal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+@media (max-width: 1100px) {
+  .two-cols, .two-equal { grid-template-columns: minmax(0, 1fr); }
+}
+
+// ---------- 4) Shared UI pieces ----------
+mat-card.panel { padding: 24px; box-shadow: var(--shadow-card); }
+.panel-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.panel-header h2 { font-size: 16px; font-weight: 600; }
+.panel-header p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap;
+}
+.badge-primary { background: var(--primary-soft); color: var(--primary); }
+.badge-success { background: var(--income-soft); color: var(--income-text); }
+.badge-warning { background: var(--warning-soft); color: var(--warning-text); }
+.badge-danger  { background: var(--expense-soft); color: var(--expense-text); }
+.badge-info    { background: var(--goal-soft); color: var(--goal-text); }
+.badge-violet  { background: var(--violet-soft); color: var(--violet-text); }
+.badge-neutral { background: var(--surface-muted); color: var(--text-muted); }
+
+.amount-income  { color: var(--income-text); font-weight: 600; }
+.amount-expense { color: var(--expense-text); font-weight: 600; }
+
+// Tables
+.table-card { padding: 0 !important; overflow: hidden; }
+.table-card .panel-header { padding: 16px 20px 0; }
+.table-wrap { overflow-x: auto; }
+table.data-table { width: 100%; }
+table.data-table th.mat-mdc-header-cell {
+  background: var(--surface-muted); color: var(--text-muted);
+  font-size: 11px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase;
+}
+table.data-table td.mat-mdc-cell { font-size: 14px; }
+table.data-table .right { text-align: right; justify-content: flex-end; }
+table.data-table tr.total-row td { background: var(--surface-muted); font-weight: 600; }
+.row-actions { display: flex; justify-content: flex-end; gap: 2px; }
+.row-actions .delete { color: var(--expense); }
+
+// Category chip (coloured dot + icon)
+.cat { display: inline-flex; align-items: center; gap: 10px; font-weight: 500; }
+.cat-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.cat-icon mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+
+// Progress bar colours (set by the appBudgetStatus directive / goal type classes)
+.status-good { @include mat.progress-bar-overrides((active-indicator-color: #10B981, track-color: #E2E8F0)); }
+.status-warn { @include mat.progress-bar-overrides((active-indicator-color: #F59E0B, track-color: #E2E8F0)); }
+.status-over { @include mat.progress-bar-overrides((active-indicator-color: #E11D48, track-color: #E2E8F0)); }
+.bar-goal    { @include mat.progress-bar-overrides((active-indicator-color: #0EA5E9, track-color: #E2E8F0)); }
+.bar-debt    { @include mat.progress-bar-overrides((active-indicator-color: #7C3AED, track-color: #E2E8F0)); }
+.bar-done    { @include mat.progress-bar-overrides((active-indicator-color: #10B981, track-color: #E2E8F0)); }
+
+.progress-row { display: flex; flex-direction: column; gap: 8px; }
+.progress-row + .progress-row { margin-top: 16px; }
+.progress-top { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.progress-top .name { font-weight: 500; flex: 1; }
+
+// Loading + feedback
+.loading { display: flex; justify-content: center; padding: 48px; }
+.form-error {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; border-radius: 8px;
+  background: var(--expense-soft); color: var(--expense-text); font-size: 13px; font-weight: 500;
+}
+.form-error mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.snack-success { --mat-snack-bar-container-color: #0F172A; --mat-snack-bar-button-color: #6EE7B7; }
+.snack-error { --mat-snack-bar-container-color: #BE123C; --mat-snack-bar-button-color: #FFFFFF; }
+
+// Dialog forms
+.dialog-form { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; }
+.dialog-form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dialog-form mat-form-field { width: 100%; }
+.full { width: 100%; }
+
+// Category filter next to the month picker (same height: 44px)
+.toolbar mat-form-field.filter {
+  width: 220px;
+  @include mat.form-field-density(-3);
+}
+
+// Print: only the page content
+@media print {
+  .mat-drawer, .topbar { display: none !important; }
+  .mat-drawer-content { margin-left: 0 !important; }
+}

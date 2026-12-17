@@ -1,0 +1,111 @@
+<div class="page">
+  <div class="toolbar">
+    <app-month-picker [(month)]="month" (monthChange)="onMonthChange($event)"></app-month-picker>
+    <span class="spacer"></span>
+    <a mat-stroked-button routerLink="/reports"><mat-icon>bar_chart</mat-icon>View reports</a>
+  </div>
+
+  <div class="loading" *ngIf="loading"><mat-spinner diameter="40"></mat-spinner></div>
+
+  <!-- First visit: no data at all -->
+  <mat-card appearance="outlined" class="panel" *ngIf="!loading && !hasAnyData">
+    <app-empty-state icon="waving_hand" title="Welcome to BudgetWise!"
+                     message="Start by adding your income and expenses, or load 6 months of sample data to explore the app.">
+      <div class="welcome-actions">
+        <a mat-flat-button routerLink="/income"><mat-icon>add</mat-icon>Add income</a>
+        <button mat-stroked-button (click)="loadSampleData()" [disabled]="loadingSample">
+          <mat-icon>auto_awesome</mat-icon>{{ loadingSample ? 'Loading…' : 'Load sample data' }}
+        </button>
+      </div>
+    </app-empty-state>
+  </mat-card>
+
+  <ng-container *ngIf="!loading && hasAnyData">
+    <!-- 4 summary cards -->
+    <div class="stats-grid">
+      <app-stat-card label="Income" [value]="income | egp" icon="trending_up" tone="income"
+                     [hint]="(incomeChange >= 0 ? '+' : '') + (incomeChange | number: '1.0-1') + '% vs last month'"></app-stat-card>
+      <app-stat-card label="Expenses" [value]="expenses | egp" icon="trending_down" tone="expense"
+                     [hint]="(expenseChange >= 0 ? '+' : '') + (expenseChange | number: '1.0-1') + '% vs last month'"></app-stat-card>
+      <app-stat-card label="Balance" [value]="balance | egp" icon="account_balance_wallet"
+                     [tone]="balance < 0 ? 'expense' : 'primary'"
+                     [hint]="income ? ((balance / income * 100) | number: '1.0-1') + '% of income saved' : 'no income this month'"></app-stat-card>
+      <app-stat-card label="Saved toward goals" [value]="savedTotal | egp" icon="savings" tone="goal"
+                     [hint]="targetTotal ? ((savedTotal / targetTotal * 100) | number: '1.0-1') + '% of saving targets' : 'no saving goals yet'"></app-stat-card>
+    </div>
+
+    <!-- Charts -->
+    <div class="two-cols">
+      <mat-card appearance="outlined" class="panel">
+        <div class="panel-header">
+          <div><h2>Income vs Expenses</h2><p>Last 6 months</p></div>
+        </div>
+        <app-chart type="bar" [data]="barData" [options]="barOptions" [height]="300"></app-chart>
+      </mat-card>
+
+      <mat-card appearance="outlined" class="panel">
+        <div class="panel-header">
+          <div><h2>Expenses by category</h2><p>{{ month | monthLabel }}</p></div>
+        </div>
+        <ng-container *ngIf="categoryRows.length > 0; else noSpending">
+          <div class="doughnut">
+            <app-chart type="doughnut" [data]="doughnutData" [options]="doughnutOptions" [height]="190"></app-chart>
+            <div class="center"><span class="muted">Total spent</span><strong>{{ expenses | egp }}</strong></div>
+          </div>
+          <div class="legend">
+            <div class="legend-row" *ngFor="let r of categoryRows">
+              <span class="dot" [style.background]="r.info.color"></span>
+              <span class="name">{{ r.info.name }}</span>
+              <span class="muted">{{ r.percent | number: '1.0-1' }}%</span>
+              <span class="value">{{ r.amount | egp }}</span>
+            </div>
+          </div>
+        </ng-container>
+        <ng-template #noSpending>
+          <app-empty-state icon="pie_chart" title="No spending yet" message="Expenses for this month will appear here."></app-empty-state>
+        </ng-template>
+      </mat-card>
+    </div>
+
+    <!-- Budgets + goals -->
+    <div class="two-equal">
+      <mat-card appearance="outlined" class="panel">
+        <div class="panel-header">
+          <div><h2>Budget usage</h2><p>Spent vs monthly limit per category</p></div>
+          <span class="spacer"></span>
+          <a mat-button routerLink="/budgets">View budgets</a>
+        </div>
+        <div class="progress-row" *ngFor="let b of budgetRows">
+          <div class="progress-top">
+            <span class="dot" [style.background]="b.info.color"></span>
+            <span class="name">{{ b.info.name }}</span>
+            <span class="muted">{{ b.spent | egp }} / {{ b.limit | number }}</span>
+            <strong [class.amount-expense]="b.percent > 100">{{ b.percent }}%</strong>
+          </div>
+          <mat-progress-bar mode="determinate" [value]="b.percent" [appBudgetStatus]="b.percent"></mat-progress-bar>
+        </div>
+        <app-empty-state *ngIf="budgetRows.length === 0" icon="account_balance_wallet"
+                         title="No budget for this month" message="Set monthly limits on the Budgets page."></app-empty-state>
+      </mat-card>
+
+      <mat-card appearance="outlined" class="panel">
+        <div class="panel-header">
+          <div><h2>Goals progress</h2><p>{{ completedGoals }} of {{ allGoalsCount }} goals completed</p></div>
+          <span class="spacer"></span>
+          <a mat-button routerLink="/goals">View goals</a>
+        </div>
+        <div class="progress-row" *ngFor="let g of goals">
+          <div class="progress-top">
+            <span class="name">{{ g.title }}</span>
+            <span class="muted">{{ g.saved | egp }} of {{ g.target | egp }}</span>
+            <strong>{{ goalPercent(g) }}%</strong>
+          </div>
+          <mat-progress-bar mode="determinate" [value]="goalPercent(g)"
+                            [ngClass]="g.saved >= g.target ? 'bar-done' : g.type === 'Debt' ? 'bar-debt' : 'bar-goal'"></mat-progress-bar>
+        </div>
+        <app-empty-state *ngIf="goals.length === 0" icon="flag" title="No goals yet"
+                         message="Create a saving goal or a debt to pay off on the Goals page."></app-empty-state>
+      </mat-card>
+    </div>
+  </ng-container>
+</div>

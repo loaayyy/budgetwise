@@ -1,0 +1,56 @@
+<div class="page">
+  <div class="toolbar">
+    <app-month-picker [(month)]="month" (monthChange)="onMonthChange($event)"></app-month-picker>
+    <span class="spacer"></span>
+    <button mat-flat-button (click)="openEditor()">
+      <mat-icon>{{ hasBudget ? 'edit' : 'add' }}</mat-icon>{{ hasBudget ? 'Edit budget' : 'Create budget' }}
+    </button>
+  </div>
+
+  <div class="loading" *ngIf="loading"><mat-spinner diameter="36"></mat-spinner></div>
+
+  <ng-container *ngIf="!loading">
+    <div class="stats-grid">
+      <app-stat-card label="Total budget" [value]="totalBudget | egp" icon="account_balance_wallet" tone="primary"
+                     [hint]="month | monthLabel"></app-stat-card>
+      <app-stat-card label="Spent" [value]="totalSpent | egp" icon="trending_down" tone="expense"
+                     [hint]="hasBudget ? ((totalSpent / totalBudget * 100) | number: '1.0-1') + '% of the budget' : 'this month'">
+      </app-stat-card>
+      <app-stat-card label="Remaining" [value]="(totalBudget - totalSpent) | egp" icon="savings"
+                     [tone]="totalBudget - totalSpent < 0 ? 'expense' : 'income'"
+                     [hint]="totalBudget - totalSpent < 0 ? 'over the budget' : 'left to spend'"></app-stat-card>
+    </div>
+
+    <mat-card appearance="outlined" class="panel" *ngIf="!hasBudget">
+      <app-empty-state icon="account_balance_wallet" [title]="'No budget for ' + (month | monthLabel)"
+                       message="Set a monthly limit for each category. We will warn you when you get close."
+                       actionText="Create budget" (action)="openEditor()"></app-empty-state>
+    </mat-card>
+
+    <div class="cards-grid" *ngIf="cards.length > 0">
+      <mat-card appearance="outlined" class="panel budget-card" *ngFor="let card of cards">
+        <div class="head">
+          <span class="cat-icon" [style.background]="card.info.color + '24'" [style.color]="card.info.color">
+            <mat-icon>{{ card.info.icon }}</mat-icon>
+          </span>
+          <span class="name">{{ card.info.name }}</span>
+          <span class="badge" [ngClass]="card.status.badge">{{ card.status.label }}</span>
+        </div>
+
+        <div class="numbers">
+          <span class="spent">{{ card.spent | egp }}</span>
+          <span class="muted" *ngIf="card.limit">of {{ card.limit | egp }}</span>
+        </div>
+
+        <mat-progress-bar mode="determinate" [value]="card.percent" [appBudgetStatus]="card.percent"></mat-progress-bar>
+
+        <div class="foot">
+          <span class="muted">{{ card.limit ? card.percent + '% used' : 'Add a limit in “Edit budget”' }}</span>
+          <span *ngIf="card.limit" [class.amount-expense]="card.remaining < 0" [class.amount-income]="card.remaining >= 0">
+            {{ card.remaining < 0 ? (-card.remaining | egp) + ' over' : (card.remaining | egp) + ' left' }}
+          </span>
+        </div>
+      </mat-card>
+    </div>
+  </ng-container>
+</div>

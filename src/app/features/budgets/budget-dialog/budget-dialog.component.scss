@@ -1,0 +1,8 @@
+.hint { margin-bottom: 8px; }
+.limit-row { display: flex; align-items: center; gap: 16px; padding: 4px 0; }
+.limit-row .cat { flex: 1; }
+.limit-row .limit { width: 200px; }
+.total {
+  display: flex; justify-content: space-between; align-items: center; margin-top: 12px;
+  padding: 12px 14px; border-radius: 8px; background: var(--primary-soft); color: var(--primary);
+}
